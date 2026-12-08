@@ -20,6 +20,7 @@ namespace Game.Content
         [SerializeField] private string sheetId;
         [SerializeField] private OpponentPhases phases = new();
         [SerializeField] private OpponentLines lines = new();
+        [SerializeField, TextArea] private string persona;
 
         public string Id => id;
 
@@ -47,6 +48,8 @@ namespace Game.Content
 
         public OpponentTutorial Tutorial => tutorial;
 
+        public string Persona => persona ?? string.Empty;
+
         public void Configure(string newId, string newDisplayName, int newMaxCoherence, int newInitialAudience, IEnumerable<FallacySO> newFallacyPool, Act newAct, Profile newProfile)
         {
             id = newId;
@@ -72,6 +75,11 @@ namespace Game.Content
         public void ConfigurePhases(OpponentPhases newPhases)
         {
             phases = newPhases ?? new OpponentPhases();
+        }
+
+        public void ConfigurePersona(string newPersona)
+        {
+            persona = newPersona ?? string.Empty;
         }
 
         public void ConfigureLines(OpponentLines newLines)

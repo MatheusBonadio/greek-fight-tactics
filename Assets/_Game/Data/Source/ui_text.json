@@ -2,6 +2,7 @@
   "entries": {
     "battle.player_name": "Kleia",
     "battle.intro": "Kleia aceita o desafio de {0}. A plateia se junta: o debate começou.",
+    "battle.generating": "{0} prepara um argumento inédito…",
     "battle.refute_hit": "Falácia exposta! {1} perde o fio e a plateia aplaude.",
     "battle.refute_miss": "Não era essa falácia. {1} aproveita o erro e contra-ataca.",
     "battle.refute_premise_weak": "A falácia está lá, mas o argumento se apoia numa premissa falsa. {1} se esquiva e contra-ataca.",
@@ -59,6 +60,10 @@
     "options.text_speed.fast": "Rápido",
     "options.on": "Ligado",
     "options.off": "Desligado",
+    "options.open_ai_key": "Chave OpenAI",
+    "options.open_ai_key.paste": "Colar",
+    "options.open_ai_key.invalid": "Inválida",
+    "options.open_ai_key.prompt": "Cole sua chave da OpenAI (começa com sk-). Ela fica só neste navegador e é usada para gerar falas inéditas dos adversários.",
     "system.game_title": "GREEK FIGHT TACTICS",
     "system.game_subtitle": "Atenas, 402 a.C.",
     "system.continue": "CONTINUAR",

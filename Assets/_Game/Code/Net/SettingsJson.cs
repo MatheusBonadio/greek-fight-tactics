@@ -12,6 +12,7 @@ namespace Game.Net
         public const string EffectsVolumeField = "effects_volume";
         public const string TextSpeedField = "text_speed";
         public const string AssistedModeField = "assisted_mode";
+        public const string OpenAiKeyField = "openai_api_key";
 
         public static string Serialize(GameSettings settings)
         {
@@ -20,14 +21,21 @@ namespace Game.Net
                 throw new ArgumentNullException(nameof(settings));
             }
 
-            return new JObject
+            var document = new JObject
             {
                 [VolumeField] = Math.Round(settings.MasterVolume, 2),
                 [MusicVolumeField] = Math.Round(settings.MusicVolume, 2),
                 [EffectsVolumeField] = Math.Round(settings.EffectsVolume, 2),
                 [TextSpeedField] = settings.TextSpeed.ToString().ToLowerInvariant(),
                 [AssistedModeField] = settings.AssistedMode
-            }.ToString(Formatting.Indented);
+            };
+
+            if (settings.HasOpenAiKey)
+            {
+                document[OpenAiKeyField] = settings.OpenAiKey;
+            }
+
+            return document.ToString(Formatting.Indented);
         }
 
         public static GameSettings Deserialize(string json)
@@ -63,6 +71,11 @@ namespace Game.Net
             if (document[AssistedModeField] is JValue { Type: JTokenType.Boolean } assisted)
             {
                 settings.AssistedMode = assisted.Value<bool>();
+            }
+
+            if (document[OpenAiKeyField] is JValue { Type: JTokenType.String } key)
+            {
+                settings.TrySetOpenAiKey(key.Value<string>());
             }
 
             return settings;

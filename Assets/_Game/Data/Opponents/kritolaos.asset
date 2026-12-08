@@ -37,3 +37,4 @@ MonoBehaviour:
     intro: agora_duel_kritolaos_intro
     victory: agora_duel_kritolaos_victory
     defeat: agora_duel_kritolaos_defeat
+  persona: "Pol\xEDtico menor que discursa na Pnyx. Em vez de responder ao que foi dito, ataca quem falou: a origem, o of\xEDcio, a fam\xEDlia e a idade de quem o contraria."

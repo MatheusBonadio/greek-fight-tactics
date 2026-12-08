@@ -3,6 +3,7 @@
     {
       "id": "thrasybios",
       "display_name": "Thrasybios",
+      "persona": "Vendedor ambulante do mercado da Ágora que oferece por três dracmas \"a arte de vencer qualquer discussão\". Vaidoso, veste púrpura e trata cada debate como espetáculo para vender aulas.",
       "profile": "Sophist",
       "act": "One",
       "max_coherence": 40,
@@ -24,6 +25,7 @@
     {
       "id": "oron",
       "display_name": "Óron",
+      "persona": "Cambista da Stoa que vive de trocar moedas. Enxerga toda questão como uma escolha entre só duas saídas, e sempre empurra a plateia para a que lhe dá lucro.",
       "profile": "Sophist",
       "act": "One",
       "max_coherence": 40,
@@ -34,6 +36,7 @@
     {
       "id": "phaidra",
       "display_name": "Phaidra",
+      "persona": "Adivinha do Templo de Hefesto que lê presságios em fumaça e entranhas. Trata tudo o que ninguém conseguiu provar falso como prova de que ela está certa.",
       "profile": "Sophist",
       "act": "One",
       "max_coherence": 30,
@@ -44,6 +47,7 @@
     {
       "id": "kritolaos",
       "display_name": "Kritolaos",
+      "persona": "Político menor que discursa na Pnyx. Em vez de responder ao que foi dito, ataca quem falou: a origem, o ofício, a família e a idade de quem o contraria.",
       "profile": "Sophist",
       "act": "One",
       "max_coherence": 50,
@@ -54,6 +58,7 @@
     {
       "id": "simo",
       "display_name": "Simo",
+      "persona": "Ator do teatro, acostumado a máscaras e plateias. Repete o que os outros disseram numa versão exagerada e caricata, fácil de derrubar sob risos.",
       "profile": "Sophist",
       "act": "One",
       "max_coherence": 45,
@@ -64,6 +69,7 @@
     {
       "id": "batilo",
       "display_name": "Bátilo",
+      "persona": "Pescador do Porto, simpático, sincero e sem malícia. Tira regras sobre o mundo inteiro de uns poucos casos que viu no mar e no cais.",
       "profile": "Philosopher",
       "act": "One",
       "max_coherence": 60,
@@ -74,6 +80,7 @@
     {
       "id": "thrasybios_street_trial",
       "display_name": "Thrasybios",
+      "persona": "Thrasybios no julgamento de rua da escadaria da stoa. Acusa Kleia de impiedade (asebeia) diante da cidade e luta para salvar o próprio nome.",
       "sheet": "thrasybios",
       "profile": "Sophist",
       "act": "One",

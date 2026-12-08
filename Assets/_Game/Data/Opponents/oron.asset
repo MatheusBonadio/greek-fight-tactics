@@ -37,3 +37,4 @@ MonoBehaviour:
     intro: agora_duel_oron_intro
     victory: agora_duel_oron_victory
     defeat: agora_duel_oron_defeat
+  persona: "Cambista da Stoa que vive de trocar moedas. Enxerga toda quest\xE3o como uma escolha entre s\xF3 duas sa\xEDdas, e sempre empurra a plateia para a que lhe d\xE1 lucro."

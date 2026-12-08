@@ -17,6 +17,8 @@ MonoBehaviour:
     value: Kleia
   - key: battle.intro
     value: "Kleia aceita o desafio de {0}. A plateia se junta: o debate come\xE7ou."
+  - key: battle.generating
+    value: "{0} prepara um argumento in\xE9dito\u2026"
   - key: battle.refute_hit
     value: "Fal\xE1cia exposta! {1} perde o fio e a plateia aplaude."
   - key: battle.refute_miss
@@ -131,6 +133,14 @@ MonoBehaviour:
     value: Ligado
   - key: options.off
     value: Desligado
+  - key: options.open_ai_key
+    value: Chave OpenAI
+  - key: options.open_ai_key.paste
+    value: Colar
+  - key: options.open_ai_key.invalid
+    value: "Inv\xE1lida"
+  - key: options.open_ai_key.prompt
+    value: "Cole sua chave da OpenAI (come\xE7a com sk-). Ela fica s\xF3 neste navegador e \xE9 usada para gerar falas in\xE9ditas dos advers\xE1rios."
   - key: system.game_title
     value: GREEK FIGHT TACTICS
   - key: system.game_subtitle

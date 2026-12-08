@@ -10,15 +10,19 @@ namespace Game.UI
         Effects,
         TextSpeed,
         AssistedMode,
+        OpenAiKey,
         Back
     }
 
     public sealed class OptionsModel
     {
-        public const int RowCount = 6;
+        public const int RowCount = 7;
         public const string TitleKey = "options.title";
         public const string OnKey = "options.on";
         public const string OffKey = "options.off";
+        public const string PasteKeyKey = "options.open_ai_key.paste";
+        public const string InvalidKeyKey = "options.open_ai_key.invalid";
+        public const string KeyPromptKey = "options.open_ai_key.prompt";
         public const int PercentPerVolumeStep = 100 / GameSettings.VolumeSteps;
 
         private const string LabelPrefix = "options.";
@@ -37,12 +41,15 @@ namespace Game.UI
 
         public OptionRow Selected => (OptionRow)Cursor;
 
+        public bool LastPasteFailed { get; private set; }
+
         public static string LabelKey(OptionRow row) => LabelPrefix + UiTextKeys.SnakeCase(row.ToString());
 
         public static string TextSpeedKey(TextSpeed speed) => TextSpeedPrefix + UiTextKeys.SnakeCase(speed.ToString());
 
         public void Move(int delta)
         {
+            LastPasteFailed = false;
             Cursor = ((Cursor + delta) % RowCount + RowCount) % RowCount;
         }
 
@@ -50,6 +57,7 @@ namespace Game.UI
         {
             if (row >= 0 && row < RowCount)
             {
+                LastPasteFailed &= row == Cursor;
                 Cursor = row;
             }
         }
@@ -73,6 +81,10 @@ namespace Game.UI
                 case OptionRow.AssistedMode:
                     Settings.AssistedMode = !Settings.AssistedMode;
                     break;
+                case OptionRow.OpenAiKey when delta < 0 && (Settings.HasOpenAiKey || LastPasteFailed):
+                    Settings.ClearOpenAiKey();
+                    LastPasteFailed = false;
+                    break;
                 default:
                     return;
             }
@@ -80,11 +92,28 @@ namespace Game.UI
             Changed?.Invoke();
         }
 
+        public bool PasteOpenAiKey(string candidate)
+        {
+            if (candidate == null)
+            {
+                return false;
+            }
+
+            LastPasteFailed = !Settings.TrySetOpenAiKey(candidate);
+            Changed?.Invoke();
+            return !LastPasteFailed;
+        }
+
         public bool Confirm()
         {
             if (Selected == OptionRow.Back)
             {
                 return true;
+            }
+
+            if (Selected == OptionRow.OpenAiKey)
+            {
+                return false;
             }
 
             Adjust(1);

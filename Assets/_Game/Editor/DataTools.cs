@@ -177,6 +177,7 @@ namespace Game.EditorTools
                 opponent.ConfigureTutorial(ToTutorial(entry, pool, dialogueIds));
                 opponent.ConfigurePhases(ToPhases(entry, pool, dialogueIds, validator));
                 opponent.ConfigureLines(ToLines(entry, dialogueIds));
+                opponent.ConfigurePersona(entry.Persona);
                 EditorUtility.SetDirty(opponent);
             }
 
@@ -594,6 +595,9 @@ namespace Game.EditorTools
 
             [JsonProperty("dialogue")]
             public LinesSource Dialogue { get; set; }
+
+            [JsonProperty("persona")]
+            public string Persona { get; set; }
 
             public string SheetId => string.IsNullOrWhiteSpace(Sheet) ? Id : Sheet;
         }

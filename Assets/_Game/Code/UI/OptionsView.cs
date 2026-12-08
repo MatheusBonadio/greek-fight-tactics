@@ -93,6 +93,12 @@ namespace Game.UI
                 return;
             }
 
+            if (Model.Selected == OptionRow.OpenAiKey)
+            {
+                Model.PasteOpenAiKey(OpenAiKeyEntry.Read(text.Get(OptionsModel.KeyPromptKey)));
+                return;
+            }
+
             if (Model.Confirm())
             {
                 Closed?.Invoke();
@@ -154,8 +160,14 @@ namespace Game.UI
             OptionRow.Volume or OptionRow.Music or OptionRow.Effects => $"{Model.PercentOf(row)}%",
             OptionRow.TextSpeed => text.Get(OptionsModel.TextSpeedKey(Model.Settings.TextSpeed)),
             OptionRow.AssistedMode => text.Get(Model.Settings.AssistedMode ? OptionsModel.OnKey : OptionsModel.OffKey),
+            OptionRow.OpenAiKey => KeyText(),
             _ => string.Empty
         };
+
+        private string KeyText() =>
+            Model.LastPasteFailed ? text.Get(OptionsModel.InvalidKeyKey)
+            : Model.Settings.HasOpenAiKey ? OpenAiKeys.Mask(Model.Settings.OpenAiKey)
+            : text.Get(OptionsModel.PasteKeyKey);
 
         private void OnChanged()
         {

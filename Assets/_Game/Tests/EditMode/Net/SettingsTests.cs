@@ -98,6 +98,38 @@ namespace Game.Tests.EditMode.Net
             Assert.IsTrue(loaded.AssistedMode);
         }
 
+        [Test]
+        public void OpenAiKey_IsTrimmedValidatedAndMasked()
+        {
+            Assert.IsTrue(OpenAiKeys.TryNormalize("  sk-proj-abcdefghijklmnopqrstuvwxyz \n", out var key));
+            Assert.AreEqual("sk-proj-abcdefghijklmnopqrstuvwxyz", key);
+            Assert.AreEqual("…wxyz", OpenAiKeys.Mask(key), "only the tail is ever shown");
+
+            foreach (var invalid in new[] { null, "", "sk-short", "pk-abcdefghijklmnopqrstuvwxyz", "sk-abcdefghij klmnopqrstuvwxyz", "sk-abcdefghijklmnopqrstuvwxyzç" })
+            {
+                Assert.IsFalse(OpenAiKeys.TryNormalize(invalid, out _), invalid ?? "null");
+            }
+        }
+
+        [Test]
+        public void OpenAiKey_SurvivesTheDatabaseAndAnInvalidOneIsIgnored()
+        {
+            var settings = new GameSettings();
+            Assert.IsFalse(settings.HasOpenAiKey);
+            Assert.IsFalse(JObject.Parse(SettingsJson.Serialize(settings)).ContainsKey(SettingsJson.OpenAiKeyField), "no key, no field");
+
+            Assert.IsTrue(settings.TrySetOpenAiKey("sk-test-abcdefghijklmnopqrstuvwxyz"));
+            var store = new LocalSettingsStore(new SaveDatabase(directory));
+            store.Save(settings);
+            var loaded = new LocalSettingsStore(new SaveDatabase(directory)).Load();
+            Assert.AreEqual("sk-test-abcdefghijklmnopqrstuvwxyz", loaded.OpenAiKey);
+            Assert.AreEqual(loaded.OpenAiKey, loaded.Clone().OpenAiKey);
+
+            Assert.IsFalse(SettingsJson.Deserialize("{\"openai_api_key\":\"hello\"}").HasOpenAiKey);
+            Assert.IsFalse(settings.TrySetOpenAiKey("garbage"));
+            Assert.IsTrue(settings.HasOpenAiKey, "a bad paste keeps the key that worked");
+        }
+
         [TestCase(GameMode.BattleOutro, GameMode.Exploration, true)]
         [TestCase(GameMode.Dialogue, GameMode.Exploration, true)]
         [TestCase(GameMode.Cutscene, GameMode.Exploration, true)]

@@ -25,6 +25,7 @@ namespace Game.UI
         public const string ListeningSoundKey = "battle.listening_sound";
         public const string MaieuticsPremisesHeldKey = "battle.maieutics_premises_held";
         public const string ArgumentStoodKey = "battle.argument_stood";
+        public const string GeneratingKey = "battle.generating";
 
         public static string ActorAnimation(Outcome outcome) =>
             outcome.Counterattack ? BattleAnimations.CoherenceDamage : BattleAnimations.For(outcome.Action);

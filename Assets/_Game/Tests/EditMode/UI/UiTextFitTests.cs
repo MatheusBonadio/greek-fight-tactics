@@ -82,7 +82,7 @@ namespace Game.Tests.EditMode.UI
 
             AssertFits(pause.PauseMenu.Rows[0], SystemMenus.Pause().Entries.Select(entry => uiText.Get(entry.LabelKey)));
             AssertFits(pause.Options.Labels[0], Enum.GetValues(typeof(OptionRow)).Cast<OptionRow>().Select(row => uiText.Get(OptionsModel.LabelKey(row))));
-            AssertFits(pause.Options.Values[0], Enum.GetValues(typeof(TextSpeed)).Cast<TextSpeed>().Select(speed => uiText.Get(OptionsModel.TextSpeedKey(speed))).Concat(new[] { uiText.Get(OptionsModel.OnKey), uiText.Get(OptionsModel.OffKey), "100%" }));
+            AssertFits(pause.Options.Values[0], Enum.GetValues(typeof(TextSpeed)).Cast<TextSpeed>().Select(speed => uiText.Get(OptionsModel.TextSpeedKey(speed))).Concat(new[] { uiText.Get(OptionsModel.OnKey), uiText.Get(OptionsModel.OffKey), "100%", uiText.Get(OptionsModel.PasteKeyKey), uiText.Get(OptionsModel.InvalidKeyKey), OpenAiKeys.Mask("sk-test-WWWWWWWWWWWWWWWWWWWWWWWW") }));
             AssertFits(pause.Slots.Rows[0], new[] { LongestSlotLine(uiText) });
             AssertFits(pause.Compendium.Rows[0], catalog.All.Select(fallacy => fallacy.DisplayName));
         }

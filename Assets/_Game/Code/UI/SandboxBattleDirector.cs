@@ -26,6 +26,7 @@ namespace Game.UI
     {
         public const float DefaultThinkSeconds = 0.6f;
         public const float MinimumVeilFadeSeconds = 0.5f;
+        public const float GenerationWaitSeconds = 15f;
 
         [SerializeField] private GridSandboxController sandbox;
         [SerializeField] private List<MapOpponent> opponents = new();
@@ -71,6 +72,9 @@ namespace Game.UI
         private int dialogueFrame = -1;
         private MapOpponent engaged;
         private FallbackArgumentSource arguments;
+        private GeneratedArgumentSource generated;
+        private bool usesGenerated;
+        private float generationWait;
         private int crowdSeed;
         private BattleFlowPhase phase = BattleFlowPhase.Exploring;
 
@@ -138,6 +142,12 @@ namespace Game.UI
         public bool IsPlayingScript => scripts != null && scripts.IsPlaying;
 
         public string ActiveScriptId => scripts?.Run?.Script.Id;
+
+        public GeneratedArgumentSource GeneratedArguments => generated;
+
+        public bool UsesGeneratedArguments => usesGenerated;
+
+        public IHttpTransport ArgumentTransport { get; set; }
 
         public float ThinkSeconds
         {
@@ -387,6 +397,7 @@ namespace Game.UI
             }
 
             scripts?.Dispose();
+            generated?.Stop();
         }
 
         private void Update()
@@ -414,11 +425,20 @@ namespace Game.UI
                     break;
                 case BattleFlowPhase.OpponentThinking:
                     thinkTimer -= Time.deltaTime;
-                    if (thinkTimer <= 0f)
+                    if (thinkTimer > 0f)
                     {
-                        AfterOutcome(engaged.Actor, Session.PlayOpponentTurn(), engaged.Opponent.DisplayName, text.Get(BattleText.PlayerNameKey));
+                        break;
                     }
 
+                    if (IsAwaitingGeneratedArgument())
+                    {
+                        generationWait += Time.deltaTime;
+                        ShowGenerating(true);
+                        break;
+                    }
+
+                    ShowGenerating(false);
+                    AfterOutcome(engaged.Actor, Session.PlayOpponentTurn(), engaged.Opponent.DisplayName, text.Get(BattleText.PlayerNameKey));
                     break;
                 case BattleFlowPhase.PlayerTargeting:
                     if (Time.frameCount == targetingFrame)
@@ -477,18 +497,54 @@ namespace Game.UI
 
         private IArgumentSource CreateArgumentSource(MapOpponent target, int seed)
         {
-            arguments ??= new FallbackArgumentSource(new FallbackArgumentLibrary(fallbackLibrary, new ArgumentValidator(catalog.RefutableIds), seed), seed);
-            arguments.Register(target.Actor.Walker.ActorId, target.Opponent.FallacyPool.Where(fallacy => fallacy).Select(fallacy => fallacy.Id));
-            return arguments;
+            var validator = new ArgumentValidator(catalog.RefutableIds);
+            var debaterId = target.Actor.Walker.ActorId;
+            arguments ??= new FallbackArgumentSource(new FallbackArgumentLibrary(fallbackLibrary, validator, seed), seed);
+            arguments.Register(debaterId, target.Opponent.FallacyPool.Where(fallacy => fallacy).Select(fallacy => fallacy.Id));
+            usesGenerated = services && services.Settings.HasOpenAiKey;
+            if (!usesGenerated)
+            {
+                return arguments;
+            }
+
+            generated ??= new GeneratedArgumentSource(
+                new OpenAiArgumentClient(ArgumentTransport ?? new UnityWebRequestTransport(), validator),
+                arguments,
+                ArgumentExamples.From(fallbackLibrary, validator),
+                () => services ? services.Settings.OpenAiKey : string.Empty,
+                seed);
+            usesGenerated = !generated.IsRefused;
+            if (!usesGenerated)
+            {
+                return arguments;
+            }
+
+            generated.Register(debaterId, OpponentVoice.From(target.Opponent), JourneyBrief.From(CurrentStory()));
+            generated.Refill(debaterId);
+            return generated;
+        }
+
+        private bool IsAwaitingGeneratedArgument() =>
+            usesGenerated && generated != null && generationWait < GenerationWaitSeconds && generated.IsAwaiting(engaged.Actor.Walker.ActorId);
+
+        private void ShowGenerating(bool generating)
+        {
+            if (hud && hud.Menu && hud.Menu.ReasonLabel)
+            {
+                hud.Menu.ReasonLabel.text = generating ? string.Format(text.Get(BattleText.GeneratingKey), engaged.Opponent.DisplayName) : string.Empty;
+            }
         }
 
         private BattleRules RulesFor(OpponentSO opponent) =>
             tutorial != null ? RefuteTutorial.Rules(opponent.MaxCoherence) : phasedDuel?.Rules();
 
-        private IArgumentSource ArgumentsFor(MapOpponent target, int seed) =>
-            tutorial != null
+        private IArgumentSource ArgumentsFor(MapOpponent target, int seed)
+        {
+            usesGenerated = false;
+            return tutorial != null
                 ? TutorialArguments(tutorialData)
                 : phasedDuel != null ? null : new ShuffledPremiseSource(CreateArgumentSource(target, seed), new System.Random(seed));
+        }
 
         private IOpponentPolicy PolicyFor() =>
             tutorial != null ? new TutorialOpponent() : phasedDuel != null ? new PhasedOpponent(phasedDuel) : null;
@@ -705,6 +761,7 @@ namespace Game.UI
             HideRange();
             menuInput.enabled = false;
             thinkTimer = thinkSeconds;
+            generationWait = 0f;
             Phase = BattleFlowPhase.OpponentThinking;
         }
 
@@ -1009,6 +1066,7 @@ namespace Game.UI
             }
 
             Phase = BattleFlowPhase.Exploring;
+            usesGenerated = false;
             Session = null;
             controller = null;
             tutorial = null;

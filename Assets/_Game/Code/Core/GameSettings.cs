@@ -45,6 +45,26 @@ namespace Game.Core
 
         public bool AssistedMode { get; set; }
 
+        public string OpenAiKey { get; private set; } = string.Empty;
+
+        public bool HasOpenAiKey => OpenAiKeys.IsSet(OpenAiKey);
+
+        public bool TrySetOpenAiKey(string candidate)
+        {
+            if (!OpenAiKeys.TryNormalize(candidate, out var key))
+            {
+                return false;
+            }
+
+            OpenAiKey = key;
+            return true;
+        }
+
+        public void ClearOpenAiKey()
+        {
+            OpenAiKey = string.Empty;
+        }
+
         public float CharactersPerSecond => TextSpeed switch
         {
             TextSpeed.Slow => SlowCharactersPerSecond,
@@ -78,7 +98,8 @@ namespace Game.Core
             MusicVolume = MusicVolume,
             EffectsVolume = EffectsVolume,
             TextSpeed = TextSpeed,
-            AssistedMode = AssistedMode
+            AssistedMode = AssistedMode,
+            OpenAiKey = OpenAiKey
         };
     }
 }
