@@ -1,6 +1,6 @@
 # Greek Fight Tactics (GFT) — Arquitetura
 
-Tactics isométrico de dialética (Atenas, 402 a.C.). Unity 6.6 (`6000.6.0f1`) 2D URP, pixel art 16-bit, batalha por turnos vencida no argumento. Roda inteiro no dispositivo: saves em SQLite e falas dos adversários escritas à mão, sem servidor.
+Tactics isométrico de dialética (Atenas, 402 a.C.). Unity 6.6 (`6000.6.0f1`) 2D URP, pixel art 16-bit, batalha por turnos vencida no argumento. Roda inteiro no dispositivo: saves em SQLite e falas dos adversários escritas à mão, sem servidor. Com a chave da OpenAI do próprio jogador, os duelistas improvisam falas inéditas, que passam pelas mesmas regras das escritas à mão.
 
 **Fluxo de trabalho por CLI, sem Editor.** Isso atravessa todo o resto: nada pode depender de clique no Inspector. Configuração de import, fatiamento de sprite, criação de asset e build são código versionado, não estado de projeto.
 
@@ -28,7 +28,7 @@ A dependência é estritamente unidirecional. `Game.Grid` não conhece `Game.Bat
 | `Game.Grid` | `GridModel`, `IsoMath`, `PathFinder`, `FogOfWar`, `DuelCrowdPlanner`, `TerrainSteps`, `TerrainSorting`, `TerrainPicking` | só `Vector2` |
 | `Game.Battle` | resolver, estado e ações | No Engine References |
 | `Game.Content` | ScriptableObjects e tabelas por id | `ScriptableObject` |
-| `Game.Net` | saves em SQLite, JSON (Newtonsoft) e o banco de argumentos escritos à mão | I/O |
+| `Game.Net` | saves em SQLite, JSON (Newtonsoft), o banco de argumentos escritos à mão e o cliente opcional da OpenAI | I/O |
 | `Game.UI` | `MonoBehaviour`, views, input | tudo |
 
 **Core, Grid e Battle não dependem da Unity** além de tipos matemáticos. Não é purismo: é o que torna a suíte inteira executável em EditMode headless, em segundos. Como tudo roda por CLI, um resolver que precisa de `MonoBehaviour` para ser testado é um resolver que não vai ser testado.
@@ -47,7 +47,7 @@ Quatro regras que, se quebradas, causam retrabalho estrutural ou risco real.
 
 As falas dos adversários são argumentos escritos à mão, etiquetados com a falácia e a premissa fraca. O argumento nunca decide vencedor, nunca calcula dano, nunca muta estado: o `BattleResolver` lê a etiqueta e decide tudo. Argumento que não valida contra o catálogo de falácias não entra no jogo (`DataTools.Regenerate` falha).
 
-Não há servidor. Se texto gerado por IA voltar um dia, ele fica atrás de um servidor próprio: chave de API nunca entra no build, que é descompilável mesmo com IL2CPP.
+Não há servidor. A fala gerada por IA usa a chave do próprio jogador, colada nas Opções e guardada só no banco local (ver **Fluxo: obtenção de argumento**). Nenhuma chave entra no build, que é descompilável mesmo com IL2CPP: `tools/scan-secrets.ps1` varre as builds Windows e Web, e nada no repositório guarda chave de verdade. Fala gerada segue a mesma regra: texto e etiqueta, validados contra o catálogo e contra o pedido, e quem julga é o resolver.
 
 ### 2. `GridModel` é a fonte de verdade; o Tilemap é render
 
@@ -57,9 +57,9 @@ Nunca consulte `Tilemap` para decidir regra. Ocupação, custo, transponibilidad
 
 `BattleResolver.Resolve(play, state)` não altera nada — devolve um `Outcome`. Só `BattleState.Apply(outcome)` muta. A view apenas reproduz. É isso que permite simular mil batalhas em teste headless e reproduzir qualquer bug a partir de uma seed.
 
-### 4. O jogo é local
+### 4. O jogo não depende de rede
 
-Nada no jogo usa rede. Os saves e as opções ficam num banco SQLite no dispositivo (ver **Persistência**), e cada entrada do catálogo tem no mínimo 3 argumentos escritos à mão em `Assets/_Game/Data/Fallback/{id}.json`, referenciados como `TextAsset` pelo `FallbackLibrarySO` — sem pasta `Resources/`.
+Nada no jogo exige rede. A única chamada é a opcional à OpenAI, com a chave do jogador, e sem ela, ou se ela falhar, o duelo usa as falas escritas à mão sem esperar. Os saves e as opções ficam num banco SQLite no dispositivo (ver **Persistência**), e cada entrada do catálogo tem no mínimo 3 argumentos escritos à mão em `Assets/_Game/Data/Fallback/{id}.json`, referenciados como `TextAsset` pelo `FallbackLibrarySO` — sem pasta `Resources/`.
 
 ---
 
@@ -462,7 +462,7 @@ Vitória: Coerência do oponente em 0, **ou** Plateia em 100%. Derrota: Coerênc
 
 ## Fluxo: obtenção de argumento
 
-Não há rede no jogo. As falas dos adversários saem do banco de argumentos escritos à mão, e o turno as tira de forma síncrona (`IArgumentSource.TryNext`). Montagem, em `SandboxBattleDirector.CreateArgumentSource`:
+As falas dos adversários saem do banco de argumentos escritos à mão e, se o jogador colou uma chave da OpenAI, de argumentos gerados na hora. O turno as tira de forma síncrona (`IArgumentSource.TryNext`). Montagem, em `SandboxBattleDirector.CreateArgumentSource`:
 
 ```csharp
 var library = new FallbackArgumentLibrary(fallbackLibrary, new ArgumentValidator(catalog.RefutableIds), seed);
@@ -472,6 +472,13 @@ var arguments = new ShuffledPremiseSource(source, new Random(seed));
 ```
 
 - **`FallbackArgumentSource` (Net):** sorteia, com a seed, uma falácia do grupo do oponente e pede ao `FallbackArgumentLibrary` o próximo argumento dela (`FallbackArgumentPicker`, que só repete depois de esgotar a entrada). Falácia sem argumento é pulada, e oponente sem grupo fica calado. A mesma seed tira as mesmas falas, então um bug de duelo se reproduz pela seed.
+- **Falas geradas (`GeneratedArgumentSource`, Net):** com `GameSettings.HasOpenAiKey`, o diretor embrulha o `FallbackArgumentSource` nela e registra o oponente (`OpponentVoice`: nome, `persona` de `opponents.json`, perfil e o grupo de falácias) com a jornada da Kleia (`JourneyBrief` do Core, lido do save: ato, duelos concluídos, revanche, MAIÊUTICA aprendida, boato de asebeia, ramo da Damaris e reputação).
+  - **Antes de precisar:** a fonte pede falas à frente (`TargetReady`, 2) desde o início do duelo, e cada fala servida pede a próxima. `TryNext` nunca espera rede: sem fala pronta, serve a escrita à mão. O diretor segura o turno do oponente em `OpponentThinking` enquanto uma fala está a caminho, até `GenerationWaitSeconds` (15 s), com `battle.generating` na caixa de ajuda.
+  - **O pedido (`ArgumentBrief`, `OpenAiArgumentPrompt`):** uma falácia sorteada do grupo, o tipo de resposta alternado entre MAIÊUTICA e REFUTAR (falácia formal é sempre REFUTAR, paradoxo sempre premissa fraca), um tom do perfil, duas falas escritas à mão da mesma falácia como exemplo de formato e as últimas `RememberedSpeeches` (10) falas ditas, para a nova ser diferente. A resposta usa `response_format` com JSON Schema estrito que fixa `fallacy_id`, o tipo de `weak_premise` e os tons do perfil. Modelo em `OpenAiArgumentPrompt.Model`.
+  - **Validação (`OpenAiArgumentClient`):** a fala passa pelo `ArgumentValidator` e por `ArgumentBrief.Matches` (falácia e tipo de resposta pedidos, sem repetir fala dita). Fora disso é `Invalid` e não entra no duelo. 401, 403, 404 e `insufficient_quota` recusam a chave (`Refused`): a fonte para de pedir até o jogador trocar a chave. 429 e 5xx tentam mais uma vez. Três falhas seguidas param o enchimento até a próxima fala servida.
+  - **Fora:** o tutorial (`TutorialOpponent`) e o julgamento de rua (`PhasedOpponent`) continuam roteirizados, porque a lição e as fases dependem do texto escrito à mão.
+  - **Chave:** `GameSettings.OpenAiKey`, aceita só por `OpenAiKeys.TryNormalize` (`sk-`, sem espaço, 20 a 400 caracteres) e gravada no campo `openai_api_key` da preferência `settings` só quando existe. A linha `OptionRow.OpenAiKey` das Opções mostra `Colar`, `Inválida` ou o final mascarado (`OpenAiKeys.Mask`, `…wxyz`). Confirm cola: no Windows e no Editor pela área de transferência (`GUIUtility.systemCopyBuffer`), na Web por `window.prompt` (`Assets/_Game/Plugins/WebGL/OpenAiKeyPrompt.jslib`, `OpenAiKeyEntry`). `←` apaga. Erros nunca carregam a chave.
+  - **Transporte:** `UnityWebRequestTransport` atrás de `IHttpTransport`; teste usa `SandboxBattleDirector.ArgumentTransport` ou um transporte falso.
 - **Uma fonte por cena:** o diretor cria a fonte no primeiro duelo e a reaproveita nos seguintes, então as falas não se repetem de um duelo para o outro. O tutorial usa o `TutorialOpponent`, e o julgamento de rua o `PhasedOpponent`, com os argumentos das fases.
 - **Validação:** `DataTools.Regenerate` falha se algum argumento do banco não passar no `ArgumentValidator`, e o `FallbackArgumentLibrary` revalida ao carregar. O formato:
 
@@ -487,7 +494,7 @@ var arguments = new ShuffledPremiseSource(source, new Random(seed));
 
 `fallacy_id` é uma falácia refutável do catálogo (ou `null` num paradoxo), `weak_premise` é índice válido de `premises` ou `null` quando as premissas se sustentam e só a refutação responde (nunca num paradoxo), `speech` tem entre 40 e 300 caracteres e `tone` pertence a `ArgumentTones`. Chaves e valores de enum em inglês; `speech` e `premises` em português, porque são texto de jogo.
 
-**Sem backend.** O jogo já teve login anônimo do Firebase, uma Cloud Function que gerava falas com a OpenAI e saves sincronizados no Firestore. Tudo isso saiu, com a pasta `functions/`, as regras, os emuladores e o código de rede do cliente: o jogo roda do mesmo jeito em qualquer máquina, sem conta e sem custo por jogador.
+**Sem backend.** O jogo já teve login anônimo do Firebase, uma Cloud Function que gerava falas com a OpenAI e saves sincronizados no Firestore. Tudo isso saiu, com a pasta `functions/`, as regras e os emuladores: o jogo roda do mesmo jeito em qualquer máquina, sem conta e sem custo por jogador. A geração voltou sem servidor, com a chave e a conta de quem joga.
 
 **Boot:** `Game.UI.GameServices` abre o banco (`SaveDatabase`) no `Start`, carrega o slot ativo e as opções e fica pronto (`IsBooted`) no mesmo quadro, sem esperar nada. `Configure(catalog, dataDirectory)` é tudo o que as cenas e os testes passam, e as cenas saem das ferramentas (`SandboxTools.CreateGameServices`).
 
@@ -497,7 +504,7 @@ var arguments = new ShuffledPremiseSource(source, new Random(seed));
 
 ## Persistência
 
-Tudo fica no dispositivo, num banco SQLite em `persistentDataPath/gft.db`, pelo pacote `com.gilzoide.sqlite-net` (SQLite-net para Unity, versão fixa por URL git no `Packages/manifest.json`). O jogador nunca espera rede, porque não há rede.
+Tudo fica no dispositivo, num banco SQLite em `persistentDataPath/gft.db`, pelo pacote `com.gilzoide.sqlite-net` (SQLite-net para Unity, versão fixa por URL git no `Packages/manifest.json`). O save nunca espera rede.
 
 ```csharp
 public enum DamarisChoice { Undecided, Accepted, Refused }
@@ -691,7 +698,7 @@ Som é dado, como a arte: a música é gravada, os efeitos saem de um script ver
   - `Muted` para as duas fontes e esquece a trilha, então o próximo `PlayMusic` volta a tocar.
 - **`AudioListener`:** existe num lugar só, no `RenderSetupTools.CreateCameraRigPrefab`. Toda cena instancia esse rig, então há exatamente um por cena. Dois viram aviso da Unity, e aviso reprova os `LogAssert.NoUnexpectedReceived()` dos testes PlayMode.
 - **Voz:** há um `voice_blip` só, tocado com `pitch` por falante (`AudioLibrarySO.PitchFor`), dos 0,7 do Menexeno aos 1,15 da Kleia. O `DialogueBoxView` o dispara quando o typewriter revela um caractere novo, e `GameAudio.BlipCooldownSeconds` (45 ms) impede que vire metralhadora. `DialoguePlayer` passa o id do falante em `DialogueBoxView.VoiceId`.
-- **Volume:** `GameSettings` tem `MasterVolume`, `MusicVolume` e `EffectsVolume`, nos mesmos passos de 10%. `GameServices.ApplySettings` continua escrevendo `AudioListener.volume` e leva os outros dois aos buses. Arquivo de settings antigo, com só `master_volume`, continua válido. Ainda **não há linha de música e efeitos no menu de opções** — o volume é aplicado, mas só o mestre é ajustável pela UI.
+- **Volume:** `GameSettings` tem `MasterVolume`, `MusicVolume` e `EffectsVolume`, nos mesmos passos de 10%. `GameServices.ApplySettings` continua escrevendo `AudioListener.volume` e leva os outros dois aos buses. Arquivo de settings antigo, com só `master_volume`, continua válido. As Opções têm uma linha para cada um: Volume, Música e Efeitos.
 - **Não há `AudioMixer`.** Os buses são pools com multiplicador próprio. Criar um `.mixer` por CLI só é possível por reflexão sobre `UnityEditor.Audio.AudioMixerController`, que é interno; enquanto o Ato I não pedir ducking, snapshot ou filtro, o multiplicador entrega o mesmo e não depende de API interna.
 
 ---
@@ -763,14 +770,14 @@ unity vcs doctor
 
 **Menus de sistema.** A ordem de geração é: `DataTools.Regenerate`, depois `BattleHudTools.BuildHud`, depois `SystemMenuTools.BuildMenus`, depois `SandboxTools.BuildSandbox`. A sandbox instancia o prefab da pausa, então os menus têm de existir antes.
 - **Cenas no build:** `SystemMenuTools.ApplyBuildScenes` define a ordem `MainMenu`, `GridSandbox`, `Kerameikos`, `Archive`, `Academy`, `SampleScene`, e as duas ferramentas usam o mesmo método.
-- **Cena `MainMenu`:** tem câmera, EventSystem com `InputSystemUIInputModule`, `GameServices` e `MainMenuController`. "Continuar" só habilita quando algum slot é usável e abre `SaveSlotsView` para carregar. "Novo jogo" abre o mesmo painel para escolher o slot e pede confirmação antes de sobrescrever, com "Não" como padrão. Os dois carregam `GridSandbox` até existir o mapa do Ato I.
+- **Cena `MainMenu`:** tem câmera, EventSystem com `InputSystemUIInputModule`, `GameServices` e `MainMenuController`. "Continuar" só habilita quando algum slot é usável e abre `SaveSlotsView` para carregar. "Novo jogo" abre o mesmo painel para escolher o slot e pede confirmação antes de sobrescrever, com "Não" como padrão. Os dois carregam `GridSandbox` até existir o mapa do Ato I. No navegador, "Sair" não aparece (`MainMenuController.CanQuit`), porque `Application.Quit` não faz nada na Web.
   - **Tela de título:** o fundo é `art/placeholders/ui/bg_title.png` (a Acrópole ao pôr do sol, 384×216), esticado por um `AspectRatioFitter` para cobrir a tela: 5× exato em 1080p.
   - **O quadro respira:** `bg_title_1.png` a `bg_title_7.png` (gerados por `tools/art/title_frames.py`) tocam em `SpriteFlipbook`, a `SpriteFlipbook.DefaultFramesPerSecond` (6), com `bg_title.png` como quadro 0. Em cada volta as ondas correm pela baía, o halo do sol cresce dois pixels e volta, as nuvens pintadas encorpam, a luz do poente avança um tom sobre os telhados e as árvores e os arbustos balançam. O relógio é o tempo não escalado, então a tela continua viva com o jogo pausado.
   - **Nuvens soltas:** `cloud_high`, `cloud_mid` e `cloud_low` (32×16, desenhadas no PixelLab) atravessam o céu por `DriftingSprite`, cada uma na sua altura e velocidade (`SystemMenuTools.TitleClouds`). Elas são filhas do fundo, medem e andam em pixels da pintura (o componente converte pela largura do `RectTransform` do fundo) e reaparecem do outro lado ao sair.
   - O título `system.game_title` fica no alto, em dourado no dobro do tamanho da fonte, com contorno escuro, e `system.game_subtitle` embaixo dele. O céu fica livre abaixo do título, e o Partenon não é coberto.
   - A lista do menu fica no canto de baixo à direita, sobre os telhados. Slots, opções, créditos e confirmação abrem no centro, no mesmo estilo de caixa.
 - **Painéis:** `MenuListModel` pula entradas desabilitadas. `MenuListView`, `OptionsView`, `CreditsView` e `CompendiumView` implementam `IMenuPanel`. `SystemMenuInput` repassa teclado e gamepad ao painel ativo, e `PanelRowPointer` repassa o mouse.
-- **Opções:** `GameSettings` (Core) guarda volume em passos de 10%, velocidade do texto (15, 30 ou 60 caracteres por segundo) e modo assistido, persistidos na preferência `settings` do banco por `LocalSettingsStore`, com JSON tolerante que volta ao padrão. `GameServices.UpdateSettings` grava, aplica em `AudioListener.volume` e dispara `SettingsChanged`. `BattleHud.ApplySettings` leva velocidade e modo assistido para o diálogo e o menu.
+- **Opções:** `GameSettings` (Core) guarda volume em passos de 10%, velocidade do texto (15, 30 ou 60 caracteres por segundo) modo assistido e a chave opcional da OpenAI, persistidos na preferência `settings` do banco por `LocalSettingsStore`, com JSON tolerante que volta ao padrão. `GameServices.UpdateSettings` grava, aplica em `AudioListener.volume` e dispara `SettingsChanged`. `BattleHud.ApplySettings` leva velocidade e modo assistido para o diálogo e o menu.
 - **Save automático:** `AutosavePolicy.ShouldSave` é verdadeiro ao voltar à exploração depois de batalha ou diálogo. `GameServices.Autosave` grava o slot ativo no banco. `ExplorationSaveMapper` monta o `SaveData` a partir do `ExplorationSnapshot`, preserva o progresso do save anterior e acrescenta as falácias desbloqueadas e os duelos vencidos na sessão (`DuelProgress`).
 - **Pausa:** `PauseMenu.prefab` fica em toda cena de mapa, com a tela escurecida e a lista numa caixa central com o título `system.pause_title` na aba. Cancel fora da pausa abre o menu, `Time.timeScale` vai a 0 e o `GameStateMachine` entra em `Paused` quando houver um. O menu tem Voltar ao jogo, Salvar, Opções, Compêndio e Menu principal. Salvar só habilita com `SaveProvider` e serviços prontos e abre os slots com confirmação de sobrescrita. Menu principal salva no slot ativo por `SaveProvider` antes de trocar de cena. `GridSandboxController.CaptureSave` é o provedor da sandbox.
   - **Compêndio:** o painel vem dentro do prefab da pausa. No `Start`, o `PauseMenuController` chama `BindCompendium` com o `GameServices.Compendium` da cena, então a entrada fica habilitada em toda cena com `GameServices`. Sem painel ou sem serviços, ela fica desabilitada.

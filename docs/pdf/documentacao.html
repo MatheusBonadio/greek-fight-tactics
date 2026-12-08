@@ -1,0 +1,259 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Documentação · Greek Fight Tactics</title>
+<style>
+  @page { size: A4; margin: 22mm 20mm 20mm 20mm; }
+  * { box-sizing: border-box; }
+  body { font-family: "Segoe UI", "Helvetica Neue", Arial, sans-serif; color: #1d1b26; font-size: 10.5pt; line-height: 1.5; margin: 0; }
+  h1, h2, h3 { color: #1b2a4a; line-height: 1.2; }
+  h2 { font-size: 17pt; margin: 0 0 10px; padding-bottom: 6px; border-bottom: 2px solid #c8a040; break-after: avoid; }
+  h3 { font-size: 12.5pt; margin: 18px 0 6px; break-after: avoid; }
+  p { margin: 0 0 8px; text-align: justify; }
+  section { break-before: page; }
+  section.first { break-before: auto; margin-top: 18px; }
+  .keep { break-inside: avoid; }
+  table { border-collapse: collapse; width: 100%; margin: 6px 0 12px; font-size: 9.5pt; break-inside: avoid; }
+  th, td { border: 1px solid #c9c4d6; padding: 5px 7px; vertical-align: top; text-align: left; }
+  th { background: #1b2a4a; color: #fff; font-weight: 600; }
+  tr:nth-child(even) td { background: #f5f3f9; }
+  code { font-family: Consolas, "Cascadia Mono", monospace; font-size: 9pt; background: #f0edf6; padding: 0 3px; border-radius: 2px; }
+  pre { font-family: Consolas, "Cascadia Mono", monospace; font-size: 8.8pt; background: #f5f3f9; border: 1px solid #d8d3e4; padding: 8px 10px; line-height: 1.35; break-inside: avoid; white-space: pre; }
+  figure { margin: 8px 0 14px; break-inside: avoid; text-align: center; }
+  figure img { max-width: 100%; image-rendering: pixelated; border: 1px solid #1d1b26; }
+  figcaption { font-size: 9pt; color: #5a5568; margin-top: 4px; }
+  .pair { display: flex; gap: 10px; }
+  .pair figure { flex: 1; }
+  ul { margin: 0 0 10px; padding-left: 20px; }
+  li { margin-bottom: 3px; }
+  .note { border-left: 3px solid #c8a040; background: #fbf7ea; padding: 7px 10px; margin: 8px 0 12px; break-inside: avoid; }
+
+  .cover { height: 253mm; display: flex; flex-direction: column; justify-content: space-between; break-after: page; }
+  .cover .banner { width: 100%; image-rendering: pixelated; border: 1px solid #1d1b26; }
+  .cover h1 { font-size: 30pt; margin: 26px 0 4px; letter-spacing: 0.5px; }
+  .cover .subtitle { font-size: 13pt; color: #5a5568; margin: 0; }
+  .cover .kind { font-size: 11pt; color: #1b2a4a; font-weight: 600; text-transform: uppercase; letter-spacing: 1.5px; margin-top: 30px; }
+  .cover .members { font-size: 11.5pt; margin-top: 8px; }
+  .cover .members td { border: none; padding: 2px 14px 2px 0; background: none; font-size: 11.5pt; }
+  .cover .footer { font-size: 10.5pt; color: #5a5568; border-top: 1px solid #c9c4d6; padding-top: 10px; }
+
+  .toc { margin-top: 10px; }
+  .toc li { margin-bottom: 5px; }
+</style>
+</head>
+<body>
+
+<div class="cover">
+  <div>
+    <img class="banner" src="../images/title.png" alt="Tela de título do Greek Fight Tactics">
+    <h1>Greek Fight Tactics</h1>
+    <p class="subtitle">Tactics isométrico de dialética na Atenas de 402 a.C.</p>
+    <p class="kind">Documentação do projeto prático · Desenvolvimento e publicação de jogo digital</p>
+    <table class="members">
+      <tr><td><strong>Matheus Bonadio</strong></td><td>RA 840474</td><td>arte e game design</td></tr>
+      <tr><td><strong>Victor Vicentini</strong></td><td>RA 840763</td><td>música e efeitos sonoros</td></tr>
+    </table>
+  </div>
+  <div class="footer">
+    8 de dezembro de 2026<br>
+    Jogo: https://matheusbonadio.github.io/greek-fight-tactics/<br>
+    Repositório: https://github.com/MatheusBonadio/greek-fight-tactics
+  </div>
+</div>
+
+<h2>Sumário</h2>
+<ol class="toc">
+  <li>GDD resumido: gênero, público-alvo, sinopse e objetivo</li>
+  <li>Mecânicas e controles</li>
+  <li>Arquitetura e tecnologias</li>
+  <li>Conclusão: desafios técnicos e soluções</li>
+</ol>
+
+<section class="first">
+<h2>1. GDD resumido</h2>
+
+<h3>Gênero</h3>
+<p>Estratégia por turnos em grade isométrica (<em>tactics</em>), com exploração e narrativa, em pixel art no padrão dos 16 bits (paleta RGB555 do Super Nintendo, sprites de até 15 cores). A diferença em relação ao gênero é a arma: as batalhas são debates, e o jogador vence apontando os erros de raciocínio do adversário, não causando dano físico.</p>
+
+<h3>Público-alvo</h3>
+<ul>
+  <li><strong>Jogadores de estratégia por turnos</strong>, que conhecem o formato de <em>tactics</em> e procuram uma variação de regras.</li>
+  <li><strong>Estudantes do ensino médio e da graduação</strong>, a partir de 14 anos, que encontram lógica informal e filosofia antiga na escola. O jogo ensina vinte falácias reais (ad hominem, falso dilema, espantalho, afirmação do consequente e outras), cada uma com explicação e dica no compêndio.</li>
+  <li><strong>Professores</strong>, que podem usar o modo assistido para mostrar, rodada a rodada, qual é a resposta certa e por quê.</li>
+</ul>
+<p>A plataforma é o computador: navegador (Chrome, Edge ou Firefox) e Windows 10 ou 11. Os textos são em português.</p>
+
+<h3>Sinopse</h3>
+<p>Atenas, 402 a.C. Os Trinta Tiranos caíram há um ano, e a democracia voltou, desconfiada e vingativa. Kleia tem dezessete anos e é filha de Aristeu, um oleiro do Cerâmico. Ela aprendeu dialética ouvindo os homens discutirem na oficina enquanto pintava ânforas. Não pode falar na Assembleia, não pode entrar na Academia e não pode se defender num tribunal. Mas ninguém proibiu uma garota de fazer uma pergunta.</p>
+<p>No <strong>Ato I</strong>, ela leva a mercadoria do pai à Ágora e acaba humilhando em público o sofista Thrasybios. O velho Menexeno a ensina a perguntar (a maiêutica de Sócrates). Cinco duelistas de bairro a desafiam, o boato de que ela é ímpia (<em>asebeia</em>) espanta os fregueses da oficina e a estrangeira Damaris lhe oferece dinheiro e proteção, em troca de um favor futuro. A escolha muda a técnica que Kleia aprende e o desfecho do julgamento. O ato termina com o julgamento de rua contra Thrasybios e com uma descoberta no arquivo da cidade sobre o passado de Menexeno. O <strong>Ato II</strong> leva a história à Academia e a Delfos, onde o adversário passa a falar em paradoxos, que não têm falácia a apontar.</p>
+
+<figure>
+  <img src="../images/exploration.png" alt="Exploração e diálogo na Ágora">
+  <figcaption>Exploração na Ágora: grade isométrica com relevo, névoa e diálogo com retrato.</figcaption>
+</figure>
+
+<h3>Objetivo</h3>
+<p>Dentro do jogo, o objetivo de Kleia é sobreviver à cidade com a reputação e a oficina do pai de pé, vencendo os duelos e chegando ao julgamento. Em cada duelo, vence quem zerar a <strong>Coerência</strong> do adversário ou conquistar 100% da <strong>Plateia</strong>. Kleia perde se a própria Coerência chegar a zero.</p>
+<p>Como projeto, o objetivo é transformar o reconhecimento de falácias numa mecânica que se aprende jogando: o jogador não digita, ele aponta qual falácia foi cometida ou qual premissa é falsa, e o motor do jogo confere a resposta por regra, sem ambiguidade.</p>
+</section>
+
+<section>
+<h2>2. Mecânicas e controles</h2>
+
+<h3>Loop de jogo</h3>
+<ol>
+  <li><strong>Exploração:</strong> Kleia anda pelos bairros de Atenas (o Cerâmico, a Ágora, o arquivo da cidade e a Academia). A névoa se revela conforme ela caminha, e o terreno tem até quatro níveis de altura: um degrau se sobe, um penhasco não.</li>
+  <li><strong>Encontro:</strong> o jogador confirma sobre um adversário para desafiá-lo. Kleia anda até ele, a câmera centraliza o duelo, o resto do mapa escurece e de 8 a 12 cidadãos chegam para assistir.</li>
+  <li><strong>Batalha:</strong> debate por turnos na mesma grade, sem trocar de cena.</li>
+  <li><strong>Consequência:</strong> o resultado vira uma marca na história. Ele muda falas, abre caminhos, altera a reputação e desgasta a Coerência que Kleia carrega até voltar para casa e descansar.</li>
+</ol>
+
+<h3>As duas barras</h3>
+<table>
+  <tr><th>Barra</th><th>O que mede</th><th>Como decide o duelo</th></tr>
+  <tr><td>Coerência</td><td>A integridade lógica de cada debatedor</td><td>Zerar a do adversário vence; perder a própria perde</td></tr>
+  <tr><td>Plateia</td><td>De que lado está a multidão, de 0 a 100% (soma zero)</td><td>Chegar a 100% vence. A plateia perto de quem golpeia aumenta ou reduz o dano (moral)</td></tr>
+</table>
+
+<h3>As seis ações</h3>
+<table>
+  <tr><th>Ação</th><th>Efeito</th></tr>
+  <tr><td><strong>CIRCULAR</strong></td><td>Move Kleia na grade. Ficar perto do público muda a moral; ficar encurralado dá penalidade.</td></tr>
+  <tr><td><strong>REFUTAR</strong></td><td>Aponta, numa lista, a falácia que o adversário cometeu. Certa: 25 de dano e ganho de Plateia. Errada: contragolpe.</td></tr>
+  <tr><td><strong>MAIÊUTICA</strong></td><td>Pergunta sobre a premissa que parece falsa. Certa: 30 de dano, mas custa três turnos. Errada: contragolpe.</td></tr>
+  <tr><td><strong>CITAR</strong></td><td>Usa um pergaminho com efeito fixo (consumível).</td></tr>
+  <tr><td><strong>CONCEDER</strong></td><td>Aceita o ponto: recupera Coerência e perde Plateia. No julgamento de rua, é a única resposta certa para uma das fases.</td></tr>
+  <tr><td><strong>RETIRAR-SE</strong></td><td>Foge do duelo, com perda de reputação.</td></tr>
+</table>
+
+<h3>A regra central: uma resposta certa por fala</h3>
+<p>Cada fala do adversário traz um texto e uma etiqueta: a falácia cometida e, se houver, a premissa falsa. Se o erro está no raciocínio (as premissas se sustentam), só a REFUTAÇÃO responde. Se a fala se apoia numa premissa falsa, só a MAIÊUTICA a derruba. Responder com o tipo errado custa a vez e Coerência. Cada argumento se responde uma vez, as premissas são embaralhadas a cada fala para a premissa falsa não ter lugar fixo, e um argumento deixado sem resposta também causa dano. O equilíbrio foi medido por simulação: quem lê cada fala vence mais de 90% dos duelos simulados, e as estratégias de atalho (perguntar sobre tudo, refutar tudo, chutar a premissa) perdem a maioria.</p>
+
+<div class="pair">
+  <figure>
+    <img src="../images/refute.png" alt="Submenu de REFUTAR">
+    <figcaption>REFUTAR: o jogador escolhe a falácia na lista.</figcaption>
+  </figure>
+  <figure>
+    <img src="../images/compendium.png" alt="Compêndio de falácias">
+    <figcaption>Compêndio: cada falácia exposta fica registrada com explicação e dica.</figcaption>
+  </figure>
+</div>
+
+<h3>Falas inéditas com inteligência artificial (opcional)</h3>
+<p>O jogo funciona inteiro sem internet, com 60 argumentos escritos à mão para as 20 falácias do catálogo. Nas Opções, o jogador pode colar a própria chave da OpenAI. Com ela, os duelistas de bairro e as revanches passam a falar argumentos gerados na hora, que levam em conta a personalidade do adversário e o ponto da jornada de Kleia: o ato, quantos duelos ela já travou, se aprendeu a maiêutica, o boato de impiedade, a escolha diante de Damaris e a reputação. A fala gerada passa pelo mesmo validador das falas escritas à mão e precisa trazer exatamente a falácia e o tipo de resposta pedidos. Quem julga acerto, dano e vitória continua sendo o motor do jogo. O tutorial e o julgamento de rua continuam roteirizados, porque a lição depende do texto exato.</p>
+
+<h3>Outras mecânicas</h3>
+<ul>
+  <li><strong>Tutorial guiado</strong> no primeiro duelo contra Thrasybios: uma falácia, uma refutação, vitória garantida.</li>
+  <li><strong>Julgamento de rua</strong> em três fases, cada uma com uma resposta certa (CONCEDER, REFUTAR e MAIÊUTICA), música e postura próprias.</li>
+  <li><strong>Escolha de Damaris:</strong> aceitar dá a habilidade INVERSÃO (o primeiro ataque do adversário vira Plateia); recusar dá a ESCUTA (revela a premissa falsa do primeiro argumento).</li>
+  <li><strong>Dias e descanso:</strong> cada volta para casa passa um dia e devolve a Coerência; a pressão sobre a oficina do pai cresce a cada duelo travado.</li>
+  <li><strong>Modo assistido</strong>, três espaços de save com save automático, compêndio e opções de volume e velocidade de texto.</li>
+</ul>
+
+<div class="keep">
+<h3>Mapeamento de controles</h3>
+<p>Teclado, mouse e controle funcionam ao mesmo tempo, em todos os menus e no mapa, pelo Input System da Unity.</p>
+<table>
+  <tr><th>Ação</th><th>Teclado</th><th>Mouse</th><th>Controle (gamepad)</th></tr>
+  <tr><td>Mover o cursor no mapa e navegar nos menus</td><td><code>W</code> <code>A</code> <code>S</code> <code>D</code> ou setas</td><td>Apontar</td><td>Direcional ou analógico esquerdo</td></tr>
+  <tr><td>Andar, conversar, desafiar, confirmar, avançar o diálogo</td><td><code>Enter</code> ou <code>Espaço</code></td><td>Botão esquerdo</td><td>A (Xbox) / ✕ (PlayStation)</td></tr>
+  <tr><td>Voltar, cancelar e abrir a pausa</td><td><code>Esc</code></td><td>Botão direito</td><td>B (Xbox) / ◯ (PlayStation)</td></tr>
+  <tr><td>Rolar listas longas (falácias)</td><td>Setas</td><td>Rodinha</td><td>Direcional</td></tr>
+  <tr><td>Apagar a chave da OpenAI nas Opções</td><td><code>←</code></td><td>—</td><td>Direcional para a esquerda</td></tr>
+</table>
+</div>
+</section>
+
+<section>
+<h2>3. Arquitetura e tecnologias</h2>
+
+<h3>Motor e linguagens</h3>
+<ul>
+  <li><strong>Unity 6.6</strong> (<code>6000.6.0f1</code>, versão congelada até a entrega) com o pipeline URP 2D, Tilemap, Cinemachine, Timeline, Input System, uGUI e TextMesh Pro. Builds para Windows (IL2CPP) e Web (WebAssembly).</li>
+  <li><strong>C#</strong> em todo o jogo, cerca de 20 mil linhas em <code>Assets/_Game/Code</code>.</li>
+  <li><strong>Python 3</strong> com Pillow nas ferramentas de arte (quantização para a paleta, verificação de sprites, geração das faces do terreno e das animações) e de áudio (efeitos sonoros sintetizados).</li>
+  <li><strong>PowerShell</strong> nos scripts de teste, build, varredura de segredos e publicação.</li>
+</ul>
+
+<h3>Bibliotecas e serviços de terceiros</h3>
+<table>
+  <tr><th>Biblioteca ou serviço</th><th>Uso</th><th>Licença</th></tr>
+  <tr><td>SQLite-net para Unity (com SQLite3 Multiple Ciphers)</td><td>Saves e opções num banco SQLite local; no navegador, persistido no IndexedDB</td><td>MIT</td></tr>
+  <tr><td>Newtonsoft.Json</td><td>Leitura dos dados do jogo, dos saves e das respostas da OpenAI</td><td>MIT</td></tr>
+  <tr><td>OpenAI Chat Completions (<code>gpt-4.1-mini</code>)</td><td>Geração opcional de falas, com saída em JSON Schema estrito</td><td>Serviço pago pela chave do jogador</td></tr>
+  <tr><td>Ark Pixel Font e Liberation Sans</td><td>Fonte de pixel com acentos do português e fonte reserva</td><td>SIL OFL 1.1</td></tr>
+  <tr><td>Pacotes da Unity (Cinemachine, Timeline, Input System, 2D Tilemap Extras, Test Framework)</td><td>Câmera, cenas roteirizadas, controles, tiles animados e testes</td><td>Unity Companion License</td></tr>
+  <tr><td>Unity CLI e GitHub Actions</td><td>Testes e builds por linha de comando e integração contínua</td><td>—</td></tr>
+  <tr><td>PixelLab e Pillow</td><td>Geração e pós-processamento da arte de cenário e da tela de título</td><td>—</td></tr>
+</table>
+
+<h3>Camadas do código</h3>
+<p>O código é dividido em seis camadas, cada uma um Assembly Definition, com dependência num sentido só:</p>
+<pre>Game.UI ─┬─▶ Game.Battle ─────────────▶ Game.Grid ──▶ Game.Core
+         │                                  ▲             ▲
+         └─▶ Game.Net ──▶ Game.Content ─────┴─────────────┘</pre>
+<table>
+  <tr><th>Camada</th><th>Responsabilidade</th><th>Depende da Unity?</th></tr>
+  <tr><td><code>Game.Core</code></td><td>Tipos e regras puras: argumento, validador, flags da história, opções</td><td>Não</td></tr>
+  <tr><td><code>Game.Grid</code></td><td>Grade isométrica, A*, névoa, altura do terreno, posição da plateia</td><td>Só <code>Vector2</code></td></tr>
+  <tr><td><code>Game.Battle</code></td><td>Resolver do duelo, estado e IA do adversário</td><td>Não</td></tr>
+  <tr><td><code>Game.Content</code></td><td>ScriptableObjects gerados a partir dos JSON de dados</td><td>Sim</td></tr>
+  <tr><td><code>Game.Net</code></td><td>SQLite, banco de argumentos escritos à mão e cliente da OpenAI</td><td>E/S</td></tr>
+  <tr><td><code>Game.UI</code></td><td>Cenas, HUD, menus, câmera e input</td><td>Sim</td></tr>
+</table>
+
+<h3>Decisões que sustentam a arquitetura</h3>
+<ul>
+  <li><strong>O texto argumenta, o motor julga.</strong> Um argumento é texto mais etiqueta (falácia, premissas, premissa falsa e tom). O <code>BattleResolver</code> lê a etiqueta e decide dano, acerto e vitória. Isso vale igual para a fala escrita à mão e para a gerada por IA, então a IA nunca decide o resultado.</li>
+  <li><strong>Resolver puro, mutação num ponto só.</strong> <code>BattleResolver.Resolve</code> não altera nada e devolve um <code>Outcome</code>; só <code>BattleState.Apply</code> muda o estado. Com isso, mil duelos rodam em teste sem abrir a Unity, e qualquer bug se reproduz a partir de uma seed.</li>
+  <li><strong>O modelo é a fonte de verdade, o Tilemap só desenha.</strong> Custo, ocupação, altura e névoa ficam no <code>GridModel</code>.</li>
+  <li><strong>Conteúdo é dado.</strong> Falácias, oponentes, diálogos, mapas, áudio e textos de interface ficam em JSON versionado e viram ScriptableObjects por ferramenta. Os mapas são texto, então uma mudança de mapa aparece legível no histórico do Git.</li>
+  <li><strong>Fluxo de trabalho sem Editor.</strong> Importação de arte, fatiamento de sprites, geração de cenas, prefabs, testes e builds são código em <code>Assets/_Game/Editor</code>, executados pela Unity CLI. Nada depende de clique no Inspector, e a integração contínua reproduz tudo.</li>
+  <li><strong>Sem servidor.</strong> Saves e opções ficam num SQLite no dispositivo. A IA usa a chave do jogador, chamada direto da máquina dele; a chave nunca entra na build, e <code>tools/scan-secrets.ps1</code> varre as builds Windows e Web antes da publicação.</li>
+</ul>
+
+<h3>Fluxo de uma fala gerada por IA</h3>
+<pre>Duelo começa ──▶ GeneratedArgumentSource pede 2 falas à frente (em segundo plano)
+                    │  pedido: persona + falácia sorteada + tipo de resposta
+                    │          + tom + 2 exemplos escritos à mão + jornada da Kleia
+                    ▼
+                 OpenAI (JSON Schema estrito) ──▶ ArgumentValidator + ArgumentBrief.Matches
+                    │                                 │ inválida: descartada
+                    ▼                                 ▼
+Turno do oponente: TryNext() ── fala pronta? ── sim ──▶ BattleResolver julga
+                                   │ não
+                                   ▼
+                    espera até 15 s, depois usa a fala escrita à mão</pre>
+
+<div class="keep">
+<h3>Qualidade</h3>
+<p>São 125 arquivos de teste em EditMode e PlayMode: uma partida completa automatizada nos dois ramos da escolha de Damaris, simulações de equilíbrio dos duelos e o cliente da OpenAI testado com um transporte HTTP falso. Eles rodam pela Unity CLI e no GitHub Actions a cada push.</p>
+</div>
+</section>
+
+<section>
+<h2>4. Conclusão: desafios técnicos e soluções</h2>
+
+<table>
+  <tr><th style="width:30%">Desafio</th><th>Solução</th></tr>
+  <tr><td>Ordenação de desenho isométrica com quatro níveis de altura: personagem aparecendo atrás do chão ou na frente de uma coluna</td><td>Eixo de ordenação personalizado <code>(0, 1, −1)</code>, um tilemap por nível e por camada, e o Z usado só como ponto de ordenação, com deslocamentos fixos por camada (<code>TerrainSorting</code>). Testes cobrem os casos difíceis: ator atrás de coluna, sobre platô, subindo degrau e ao lado de penhasco.</td></tr>
+  <tr><td>Pixel tremendo na câmera que segue o personagem</td><td>Movimento linear entre células, sem <em>easing</em>, e uma câmera que arredonda a posição para a grade de pixels com histerese. A extensão de pixel perfect do Cinemachine foi descartada depois de medir 2,7% de quadros com salto contra 0% da solução própria.</td></tr>
+  <tr><td>Uma mecânica de debate que não vira tentativa e erro</td><td>Cada fala tem uma única resposta certa (<code>AnswerRule</code>), errar custa a vez, as premissas são embaralhadas e o argumento sem resposta causa dano. O equilíbrio é verificado por simulação automatizada em todo o elenco.</td></tr>
+  <tr><td>IA gerando falas sem decidir o jogo e sem travar o turno</td><td>A IA produz só texto e etiqueta, presos por JSON Schema e conferidos pelo validador e pelo pedido. As falas são pedidas antes de serem necessárias, e o turno nunca espera a rede: sem fala pronta, entra uma escrita à mão. Falhas de rede, cota ou chave recusada caem no mesmo caminho.</td></tr>
+  <tr><td>Chave de API num jogo que roda no cliente</td><td>Nenhuma chave no código ou na build, que é descompilável. A chave é do jogador, fica no banco local e vai direto para a OpenAI, e um script de varredura bloqueia a publicação se encontrar uma chave nos arquivos da build.</td></tr>
+  <tr><td>Acentos do português numa fonte de pixel</td><td>Fonte Ark Pixel gerada como atlas raster no tamanho nativo, com maiúsculas acentuadas desenhadas pela própria fonte. Testes leem o atlas e conferem cada caractere e que todo texto cabe na largura do rótulo.</td></tr>
+  <tr><td>Saves no navegador</td><td>SQLite com um sistema de arquivos virtual sobre o IndexedDB, e o mesmo código de save no Windows e na Web, com migração dos saves antigos em JSON.</td></tr>
+  <tr><td>Desenvolver e testar sem o Editor aberto</td><td>Toda cena, prefab e asset sai de ferramentas versionadas chamadas pela Unity CLI, e a integração contínua roda os mesmos comandos.</td></tr>
+</table>
+
+<h3>Considerações finais</h3>
+<p>O projeto mostra que uma mecânica de raciocínio pode ter a mesma clareza de regras de um <em>tactics</em> tradicional: o jogador aponta, o motor confere. Separar o texto do julgamento foi a decisão que mais rendeu. Ela permitiu testar o equilíbrio por simulação e, no fim, abrir espaço para falas geradas por IA sem abrir mão do controle sobre as regras. As limitações assumidas são a arte de personagens ainda provisória em parte do elenco e o conteúdo jogável concentrado no Ato I. Os próximos passos são o Ato II completo (Academia, Delfos e os paradoxos) e o Tribunal final com o medidor de 501 jurados.</p>
+
+<div class="note"><strong>Onde jogar:</strong> https://matheusbonadio.github.io/greek-fight-tactics/ · <strong>Código:</strong> https://github.com/MatheusBonadio/greek-fight-tactics</div>
+</section>
+
+</body>
+</html>

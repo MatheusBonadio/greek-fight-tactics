@@ -685,6 +685,24 @@
       "description": "Fecha o item do compêndio do [UI-04]: hoje nada desbloqueia falácia fora dos testes.\n\n**Depende de:** [UI-05], [BCK-03] · **Estimativa:** 2 dias\n\n**Critérios de aceitação:**\n- [x] REFUTAR certo chama `FallacyCompendium.Unlock` com a falácia revelada\n- [x] Falácias desbloqueadas gravadas no save local e no Firestore, com saves antigos válidos\n- [x] `PauseMenuController.BindCompendium` chamado na montagem da cena\n- [x] Teste PlayMode: refutar e abrir o compêndio pela pausa mostra a falácia"
     },
     {
+      "title": "[GEN-01] Falas inéditas com a chave OpenAI do jogador",
+      "labels": [
+        "Sprint 03 · Vertical Slice & Entrega",
+        "IA / LLM",
+        "Fase 1 · Entrega acadêmica"
+      ],
+      "description": "Com a chave da OpenAI colada nas Opções, os duelistas de bairro e as revanches falam argumentos gerados na hora, contextualizados pela jornada da Kleia. Sem servidor: a chave é do jogador, fica no banco local e nunca entra no build. A fala gerada passa pelo ArgumentValidator e pelo pedido, e o resolver continua julgando. Sem chave, sem rede ou com erro, o duelo segue com as falas escritas à mão.\n\n**Depende de:** [AT1-05] · **Estimativa:** 3 dias\n\n**Critérios de aceitação:**\n- [x] Linha Chave OpenAI nas Opções: colar (área de transferência no Windows, window.prompt na Web), mascarar e apagar\n- [ ] Chave guardada só na preferência settings do SQLite; tools/scan-secrets.ps1 limpo nas builds Windows e Web\n- [x] GeneratedArgumentSource pede falas à frente e TryNext nunca espera rede; sem fala pronta serve a escrita à mão\n- [x] Pedido com persona do oponente, falácia do grupo, tipo de resposta, tom do perfil, exemplos e a jornada (JourneyBrief), em JSON Schema estrito\n- [x] Fala gerada validada pelo ArgumentValidator e por ArgumentBrief.Matches; chave recusada para a geração até ser trocada\n- [ ] Tutorial e julgamento de rua continuam roteirizados\n- [x] Testes EditMode do cliente, do prompt e da fonte com transporte falso\n- [ ] Duelo jogado com uma chave real na build Web"
+    },
+    {
+      "title": "[ENT-03] Entregáveis da disciplina: PDF, repositório, hospedagem e apresentação",
+      "labels": [
+        "Sprint 03 · Vertical Slice & Entrega",
+        "Documentação",
+        "Fase 1 · Entrega acadêmica"
+      ],
+      "description": "O que a disciplina avalia: documentação em PDF, repositório com README, jogo hospedado com descrição e instruções, e a apresentação gravada de 5 minutos.\n\n**Depende de:** [GEN-01] · **Estimativa:** 2 dias\n\n**Critérios de aceitação:**\n- [x] Documentacao_GreekFightTactics.pdf com capa, GDD resumido, mecânicas e controles, arquitetura e tecnologias, conclusão\n- [x] README com clonar, compilar, rodar e capturas de gameplay\n- [ ] Build Web publicada no GitHub Pages pelo tools/publish-web.ps1, com descrição e como jogar na página\n- [x] Roteiro da apresentação de 5 minutos e preparação para perguntas em docs/APRESENTACAO.md\n- [ ] Vídeo da apresentação gravado com gameplay da versão final"
+    },
+    {
       "title": "[AT1-06] A cobrança e a pressão sobre Aristeu",
       "labels": [
         "Sprint 04 · Atos I e II",
