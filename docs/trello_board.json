@@ -700,7 +700,7 @@
         "Documentação",
         "Fase 1 · Entrega acadêmica"
       ],
-      "description": "O que a disciplina avalia: documentação em PDF, repositório com README, jogo hospedado com descrição e instruções, e a apresentação gravada de 5 minutos.\n\n**Depende de:** [GEN-01] · **Estimativa:** 2 dias\n\n**Critérios de aceitação:**\n- [x] Documentacao_GreekFightTactics.pdf com capa, GDD resumido, mecânicas e controles, arquitetura e tecnologias, conclusão\n- [x] README com clonar, compilar, rodar e capturas de gameplay\n- [ ] Build Web publicada no GitHub Pages pelo tools/publish-web.ps1, com descrição e como jogar na página\n- [x] Roteiro da apresentação de 5 minutos e preparação para perguntas em docs/APRESENTACAO.md\n- [ ] Vídeo da apresentação gravado com gameplay da versão final"
+      "description": "O que a disciplina avalia: documentação em PDF, repositório com README, jogo hospedado com descrição e instruções, e a apresentação gravada de 5 minutos.\n\n**Depende de:** [GEN-01] · **Estimativa:** 2 dias\n\n**Critérios de aceitação:**\n- [x] Documentacao_GreekFightTactics.pdf com capa, GDD resumido, mecânicas e controles, arquitetura e tecnologias, conclusão\n- [x] README com clonar, compilar, rodar e capturas de gameplay\n- [x] Build Web publicada no GitHub Pages pelo tools/publish-web.ps1, com descrição e como jogar na página\n- [x] Roteiro da apresentação de 5 minutos e preparação para perguntas em docs/APRESENTACAO.md\n- [ ] Vídeo da apresentação gravado com gameplay da versão final"
     },
     {
       "title": "[AT1-06] A cobrança e a pressão sobre Aristeu",
