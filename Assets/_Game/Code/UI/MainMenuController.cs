@@ -32,6 +32,8 @@ namespace Game.UI
 
         public string GameplayScene => gameplayScene;
 
+        public static bool CanQuit => Application.platform != RuntimePlatform.WebGLPlayer;
+
         public void Configure(GameServices gameServices, SystemMenuInput menuInput, MenuListView main, OptionsView optionsView, CreditsView creditsView, SaveSlotsView slotsView, string sceneName)
         {
             services = gameServices;
@@ -49,7 +51,7 @@ namespace Game.UI
             credits.gameObject.SetActive(false);
             slots.gameObject.SetActive(false);
             mainMenu.gameObject.SetActive(true);
-            mainMenu.Bind(SystemMenus.Main(services.HasContinue));
+            mainMenu.Bind(SystemMenus.Main(services.HasContinue, CanQuit));
             input.Panel = mainMenu;
         }
 

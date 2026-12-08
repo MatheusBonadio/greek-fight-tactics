@@ -1,3 +1,5 @@
+using System.Collections.Generic;
+
 namespace Game.UI
 {
     public static class SystemMenus
@@ -17,14 +19,23 @@ namespace Game.UI
 
         public static string LabelKey(string id) => LabelPrefix + id;
 
-        public static MenuListModel Main(bool hasSave) => new(new[]
+        public static MenuListModel Main(bool hasSave, bool canQuit = true)
         {
-            Entry(Continue, hasSave),
-            Entry(NewGame),
-            Entry(Options),
-            Entry(Credits),
-            Entry(Quit)
-        });
+            var entries = new List<MenuEntry>
+            {
+                Entry(Continue, hasSave),
+                Entry(NewGame),
+                Entry(Options),
+                Entry(Credits)
+            };
+
+            if (canQuit)
+            {
+                entries.Add(Entry(Quit));
+            }
+
+            return new MenuListModel(entries);
+        }
 
         public static MenuListModel Pause() => new(new[]
         {

@@ -47,6 +47,17 @@ namespace Game.Tests.EditMode.UI
         }
 
         [Test]
+        public void MainMenu_LeavesQuitOutWhereThePlayerCannotQuit()
+        {
+            var inBrowser = SystemMenus.Main(true, canQuit: false);
+
+            CollectionAssert.DoesNotContain(inBrowser.Entries.Select(entry => entry.Id).ToList(), SystemMenus.Quit);
+            inBrowser.Move(-1);
+            Assert.AreEqual(SystemMenus.Credits, inBrowser.Selected.Id);
+            Assert.IsTrue(MainMenuController.CanQuit, "the editor and the Windows player can quit");
+        }
+
+        [Test]
         public void MainMenu_PlaysTheSunsetBehindTheTitle()
         {
             var scene = EditorSceneManager.OpenScene(SystemMenuTools.MainMenuScenePath, OpenSceneMode.Additive);
@@ -151,12 +162,38 @@ namespace Game.Tests.EditMode.UI
             Assert.IsTrue(settings.AssistedMode);
 
             options.Move(1);
+            Assert.AreEqual(OptionRow.OpenAiKey, options.Selected);
+            Assert.IsFalse(options.Confirm(), "the key row pastes, it never closes the panel");
+
+            options.Move(1);
             Assert.AreEqual(OptionRow.Back, options.Selected);
             Assert.IsTrue(options.Confirm());
             Assert.AreEqual(5, changes);
 
             options.Move(1);
             Assert.AreEqual(OptionRow.Volume, options.Selected);
+        }
+
+        [Test]
+        public void Options_KeyRowPastesAKeyAndLeftClearsIt()
+        {
+            var settings = new GameSettings();
+            var options = new OptionsModel(settings);
+            options.Point((int)OptionRow.OpenAiKey);
+
+            Assert.IsFalse(options.PasteOpenAiKey("my clipboard had a poem"));
+            Assert.IsTrue(options.LastPasteFailed);
+            Assert.IsFalse(settings.HasOpenAiKey);
+
+            Assert.IsFalse(options.PasteOpenAiKey(null), "a cancelled prompt changes nothing");
+            Assert.IsTrue(options.PasteOpenAiKey("sk-test-abcdefghijklmnopqrstuvwxyz"));
+            Assert.IsFalse(options.LastPasteFailed);
+            Assert.IsTrue(settings.HasOpenAiKey);
+
+            options.Adjust(1);
+            Assert.IsTrue(settings.HasOpenAiKey, "right does not paste behind the player's back");
+            options.Adjust(-1);
+            Assert.IsFalse(settings.HasOpenAiKey);
         }
 
         [Test]
@@ -167,7 +204,7 @@ namespace Game.Tests.EditMode.UI
                 .Select(SystemMenus.LabelKey)
                 .Concat(Enum.GetValues(typeof(OptionRow)).Cast<OptionRow>().Select(OptionsModel.LabelKey))
                 .Concat(Enum.GetValues(typeof(TextSpeed)).Cast<TextSpeed>().Select(OptionsModel.TextSpeedKey))
-                .Concat(new[] { OptionsModel.TitleKey, OptionsModel.OnKey, OptionsModel.OffKey, CreditsView.TitleKey, CreditsView.BodyKey, SystemMenus.PauseTitleKey });
+                .Concat(new[] { OptionsModel.TitleKey, OptionsModel.OnKey, OptionsModel.OffKey, OptionsModel.PasteKeyKey, OptionsModel.InvalidKeyKey, OptionsModel.KeyPromptKey, CreditsView.TitleKey, CreditsView.BodyKey, SystemMenus.PauseTitleKey });
 
             foreach (var key in keys)
             {
