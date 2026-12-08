@@ -13,9 +13,10 @@ function Read-Payload {
 
     $bytes = [System.IO.File]::ReadAllBytes($File.FullName)
     $source = [System.IO.MemoryStream]::new($bytes)
+    $isGzip = $bytes.Length -gt 2 -and $bytes[0] -eq 0x1f -and $bytes[1] -eq 0x8b
     $decoder = switch ($File.Extension) {
         ".br" { [System.IO.Compression.BrotliStream]::new($source, [System.IO.Compression.CompressionMode]::Decompress) }
-        ".gz" { [System.IO.Compression.GZipStream]::new($source, [System.IO.Compression.CompressionMode]::Decompress) }
+        { $_ -eq ".gz" -or $isGzip } { [System.IO.Compression.GZipStream]::new($source, [System.IO.Compression.CompressionMode]::Decompress) }
         default { $null }
     }
 

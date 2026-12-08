@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content="Greek Fight Tactics: estratégia por turnos em pixel art em que as batalhas na Atenas de 402 a.C. são vencidas com argumentos.">
+    <title>Greek Fight Tactics</title>
+    <link rel="stylesheet" href="TemplateData/style.css">
+  </head>
+  <body>
+    <header>
+      <img src="TemplateData/banner.png" alt="Greek Fight Tactics, Atenas, 402 a.C.">
+    </header>
+    <main>
+      <div id="game">
+        <canvas id="unity-canvas" tabindex="-1"></canvas>
+        <div id="loading">
+          <div>Carregando Atenas…</div>
+          <div id="loading-bar"><div id="loading-fill"></div></div>
+        </div>
+      </div>
+      <div class="toolbar">
+        <span>Clique no jogo para dar foco ao teclado. O progresso fica salvo neste navegador.</span>
+        <button id="fullscreen" type="button">Tela cheia</button>
+      </div>
+
+      <section>
+        <h1>Greek Fight Tactics</h1>
+        <p>Atenas, 402 a.C. Kleia tem dezessete anos e é filha de um oleiro. Ela não pode votar, não pode estudar na Academia e não pode se defender num tribunal, mas ninguém proibiu uma garota de fazer uma pergunta.</p>
+        <p>É um jogo de estratégia por turnos em pixel art no estilo dos 16 bits: Kleia anda pelos bairros de Atenas e desafia charlatães e sofistas em debates públicos. Cada fala do adversário esconde um erro de raciocínio, e vence quem expõe o erro do outro diante da plateia.</p>
+
+        <h2>Como jogar</h2>
+        <table>
+          <tr><th>Ação</th><th>Teclado</th><th>Mouse</th><th>Controle</th></tr>
+          <tr><td>Mover o cursor e navegar nos menus</td><td><kbd>W</kbd> <kbd>A</kbd> <kbd>S</kbd> <kbd>D</kbd> ou setas</td><td>Apontar</td><td>Direcional ou analógico</td></tr>
+          <tr><td>Andar, conversar, desafiar, confirmar</td><td><kbd>Enter</kbd> ou <kbd>Espaço</kbd></td><td>Botão esquerdo</td><td>A</td></tr>
+          <tr><td>Voltar e abrir a pausa</td><td><kbd>Esc</kbd></td><td>Botão direito</td><td>B</td></tr>
+        </table>
+        <ol>
+          <li>Comece um <strong>Novo jogo</strong> e escolha um espaço de save. O jogo salva sozinho depois de cada conversa e de cada duelo.</li>
+          <li>Ande pela oficina do pai e pelo Cerâmico. A névoa se abre conforme Kleia caminha. Converse com quem tiver algo a dizer.</li>
+          <li>Na Ágora, confirme sobre um adversário para desafiá-lo. A plateia se junta e o duelo começa.</li>
+          <li>Na sua vez, leia a fala e escolha a resposta. Se o erro está no raciocínio, use <strong>REFUTAR</strong> e aponte a falácia. Se a fala se apoia numa ideia falsa, use <strong>MAIÊUTICA</strong> e pergunte sobre a premissa fraca.</li>
+          <li>Vence quem zerar a Coerência do outro ou conquistar a Plateia inteira. Errar a resposta custa Coerência e a vez.</li>
+        </ol>
+        <p>Está difícil? Ligue o <strong>Modo assistido</strong> em Opções: ele mostra a resposta certa de cada rodada. Cada falácia exposta entra no <strong>Compêndio</strong>, na pausa.</p>
+
+        <h2>Falas inéditas com a OpenAI (opcional)</h2>
+        <p>O jogo funciona inteiro sem internet, com um banco de argumentos escritos à mão. Se você tiver uma chave da OpenAI, os adversários de bairro passam a improvisar falas novas a cada duelo, que levam em conta o ponto da jornada em que Kleia está.</p>
+        <ol>
+          <li>Abra <strong>Opções</strong> no menu principal ou na pausa.</li>
+          <li>Selecione <strong>Chave OpenAI</strong> e confirme. Cole a chave (começa com <code>sk-</code>) na janela que abrir.</li>
+          <li>Para apagar a chave, selecione a linha e aperte <kbd>←</kbd>.</li>
+        </ol>
+        <p class="note">A chave fica guardada só neste navegador e vai direto do seu computador para a OpenAI: nenhum servidor nosso a recebe. O uso é cobrado na sua conta da OpenAI. Cada fala gerada passa pelas mesmas regras das falas escritas à mão, e a regra do duelo continua sendo decidida pelo jogo, nunca pela IA. Se a rede falhar ou a chave for recusada, o duelo segue com as falas escritas à mão.</p>
+
+        <h2>Sobre</h2>
+        <p>Feito em Unity 6 por Matheus Bonadio (arte e game design) e Victor Vicentini (música e efeitos sonoros). Código-fonte, documentação e instruções para compilar: <a href="https://github.com/MatheusBonadio/greek-fight-tactics">github.com/MatheusBonadio/greek-fight-tactics</a>.</p>
+      </section>
+    </main>
+
+    <script src="Build/{{{ LOADER_FILENAME }}}"></script>
+    <script>
+      var canvas = document.querySelector("#unity-canvas");
+      var loading = document.querySelector("#loading");
+      var fill = document.querySelector("#loading-fill");
+
+      createUnityInstance(canvas, {
+        arguments: [],
+        dataUrl: "Build/{{{ DATA_FILENAME }}}",
+        frameworkUrl: "Build/{{{ FRAMEWORK_FILENAME }}}",
+#if USE_WASM
+        codeUrl: "Build/{{{ CODE_FILENAME }}}",
+#endif
+#if SYMBOLS_FILENAME
+        symbolsUrl: "Build/{{{ SYMBOLS_FILENAME }}}",
+#endif
+        streamingAssetsUrl: "StreamingAssets",
+        companyName: {{{ JSON.stringify(COMPANY_NAME) }}},
+        productName: {{{ JSON.stringify(PRODUCT_NAME) }}},
+        productVersion: {{{ JSON.stringify(PRODUCT_VERSION) }}},
+      }, function (progress) {
+        fill.style.width = Math.round(progress * 100) + "%";
+      }).then(function (unityInstance) {
+        loading.style.display = "none";
+        canvas.focus();
+        document.querySelector("#fullscreen").onclick = function () {
+          unityInstance.SetFullscreen(1);
+        };
+      }).catch(function (message) {
+        loading.textContent = "Não foi possível abrir o jogo neste navegador: " + message;
+      });
+
+      canvas.addEventListener("click", function () {
+        canvas.focus();
+      });
+    </script>
+  </body>
+</html>
